@@ -87,7 +87,7 @@ function section(){
  el.width=el.height=512;
  el.getContext('2d').drawImage(work,256-sw*s/2,256-sh*s/2,sw*s,sh*s);
  $('position').textContent='Display section '+(j+1)+' / '+m.grid[axis];
- $('axes').textContent=m.demo?'Illustrative anatomy only.':['Left of image = anterior · Top = superior','Left of image = patient right · Top = superior','Left of image = patient right · Top = anterior'][axis];
+ $('axes').textContent=['Left of image = anterior · Top = superior','Left of image = patient right · Top = superior','Left of image = patient right · Top = anterior'][axis];
 }
 function focusSection(){
  if(!vol)return;
@@ -99,20 +99,20 @@ function focusSection(){
 function reset(){$('plane').selectedIndex=0;focusSection();yaw=-.47;pitch=-.78;$('zoom').value=116;$('alpha').value=68;$('linkSlice').checked=true;draw()}
 async function load(form){
  $('panels').style.visibility='hidden';vol=null;
- $('demo').disabled=$('load').disabled=true;$('status').textContent='Preparing volume…';
+ $('load').disabled=true;$('status').textContent='Preparing volume…';
  try{
- const res=await fetch(form?'/volume':'/demo',form?{method:'POST',body:form}:{});
+ const res=await fetch('/volume',{method:'POST',body:form});
  if(!res.ok)throw Error((await res.json()).detail);
  vol=parse(await res.arrayBuffer());const m=vol.m;
- $('status').textContent='';$('title').textContent=m.demo?'Illustration · synthetic brain':'Uploaded scan · 3D volume';
- $('info').textContent=m.demo?'Example only · No patient data':m.size.join(' × ')+' voxels · '+m.spacing.map(s=>s.toFixed(2)).join(' × ')+' mm';
- $('badge').textContent=m.demo?'Red · simulated region, unrelated to any 2D prediction.':m.mask?'Red = supplied mask · '+m.volume+' mL marked':'Scan only · No mask supplied. Tumor location is unknown.';
+ $('status').textContent='';$('title').textContent='Uploaded scan · 3D volume';
+ $('info').textContent=m.size.join(' × ')+' voxels · '+m.spacing.map(s=>s.toFixed(2)).join(' × ')+' mm';
+ $('badge').textContent=m.mask?'Red = supplied mask · '+m.volume+' mL marked':'Scan only · No mask supplied. Tumor location is unknown.';
  $('badge').style.borderColor=m.mask?'#ff4252':'#50cab4';
  $('focus').hidden=!m.mask;
- $('note').textContent=m.demo?'The red example stays fixed inside the model while you rotate it.':m.mask?'Volume uses the original marked voxel count and scan spacing. The mask must belong to this scan.':'Upload the matching binary mask to display its location.';
+ $('note').textContent=m.mask?'Volume uses the original marked voxel count and scan spacing. The mask must belong to this scan.':'Upload the matching binary mask to display its location.';
  $('plane').selectedIndex=0;focusSection();reset();$('panels').style.visibility='visible';
  }catch(e){$('status').textContent=e.message;vol=null}
- finally{$('demo').disabled=$('load').disabled=false}
+ finally{$('load').disabled=false}
 }
 if(typeof document!=='undefined'){
  const v=$('view');let last;
@@ -124,9 +124,7 @@ if(typeof document!=='undefined'){
  $('alpha').oninput=$('zoom').oninput=preview;$('index').oninput=()=>{section();preview()};
  $('linkSlice').onchange=()=>draw();
  $('plane').onchange=$('focus').onclick=()=>{focusSection();yaw=[1.28,-.24,-.25][2-$('plane').selectedIndex];pitch=[-.18,-.2,-1.06][2-$('plane').selectedIndex];draw()};$('reset').onclick=reset;
- $('demo').onclick=()=>load(null);
  $('scan').onchange=()=>{$('mask').value=''};
  document.querySelector('form').onsubmit=e=>{e.preventDefault();let form=new FormData();form.append('scan',$('scan').files[0]);if($('mask').files.length)form.append('mask',$('mask').files[0]);load(form)};
- load(null);
 }
 if(typeof module!=='undefined')module.exports={parse,raycast};

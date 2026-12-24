@@ -16,7 +16,11 @@ app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 
 @app.get("/")
 def home():
-    return FileResponse(root/'templates'/'index.html')
+    return FileResponse(root/'templates'/'index.html',headers={'Cache-Control':'no-cache'})
+
+@app.get("/mri-demo")
+def illustrative_demo():
+    return FileResponse(root/'visualization_3d'/'templates'/'mri_demo.html',headers={'Cache-Control':'no-cache'})
 
 def encode(image):
     buf=BytesIO()

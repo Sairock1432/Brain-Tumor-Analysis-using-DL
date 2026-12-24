@@ -19,7 +19,9 @@ render.yaml                     Render Blueprint; root app and dynamic PORT
 run_project.bat                 Windows local launcher
 ```
 
-The 2D flow is `app.py` → `prediction.py` → `models/MRI_v2.joblib`. The independent 3D flow is documented in `visualization_3d/README.md`.
+The 2D flow is `app.py` → `prediction.py` → `models/MRI_v2.joblib`. The `/viewer` page retains NIfTI/DICOM volume upload and mask visualization; its old synthetic-example route was removed. The independent volume viewer is documented in `visualization_3d/README.md`.
+
+After XAI results, the `/mri-demo` iframe shows the new synthetic 3D brain. It checks the uploaded file's SHA-256 locally against 26 illustrative mappings; matching non-No-Tumor predictions use manually assigned markers, and unmatched images use a stable example explicitly unrelated to the upload. No marker is shown for a No Tumor result. Marker positions are not AI localization, segmentation, or clinical findings. Rotation, zoom, and transparency controls are available. The uploaded file is not added to the project or retained by this illustrative viewer.
 
 ## Windows local app
 Extract the archive and double-click `run_project.bat` to create the virtual environment if needed, install missing dependencies, start the local server, and open the app in your default browser. Use Python 3.11 or 3.12.

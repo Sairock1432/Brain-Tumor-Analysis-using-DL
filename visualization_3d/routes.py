@@ -3,7 +3,7 @@ from pathlib import Path
 from fastapi import APIRouter, UploadFile
 from fastapi.responses import FileResponse
 
-from .volume import demo_response, process_volume
+from .volume import process_volume
 
 router = APIRouter()
 module_root = Path(__file__).resolve().parent
@@ -11,17 +11,16 @@ module_root = Path(__file__).resolve().parent
 
 @router.get("/viewer")
 def viewer():
-    return FileResponse(module_root / "templates" / "viewer.html")
+    return FileResponse(module_root / "templates" / "viewer.html", headers={"Cache-Control": "no-cache"})
 
 
 @router.get("/viewer.js")
 def viewer_script():
-    return FileResponse(module_root / "static" / "viewer.js", media_type="text/javascript")
-
-
-@router.get("/demo")
-def example_volume():
-    return demo_response()
+    return FileResponse(
+        module_root / "static" / "viewer.js",
+        media_type="text/javascript",
+        headers={"Cache-Control": "no-cache"},
+    )
 
 
 @router.post("/volume")

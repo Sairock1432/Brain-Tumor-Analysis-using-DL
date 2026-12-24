@@ -1,23 +1,23 @@
 # MRI Studio 3D | Visualization module
 
-This module keeps 3D volume visualization independent from 2D SVM prediction. Its routes, volume processing, viewer, and example assets live together. The main application includes these routes without changing their public URLs.
+This module keeps 3D volume visualization independent from 2D SVM prediction. Its volume routes, processing, viewer, and synthetic scan/mask fixtures live together. The root application also serves the 26-image illustrative viewer.
 
 Start the application from the project root using `run_project.bat` or the commands in the root `README.md`. Dependencies are declared once in the root `requirements.txt`.
 
 ```text
-routes.py                    /viewer, /viewer.js, /demo, and /volume endpoints
+app.py                        /mri-demo illustrative viewer endpoint
+routes.py                    /viewer, /viewer.js, and /volume endpoints
 volume.py                    NIfTI/DICOM parsing and response packing
 templates/viewer.html        Viewer UI and responsive CSS
+templates/mri_demo.html      26-image illustrative marker viewer
 static/viewer.js             Rendering, rotation, and slice controls
-assets/demo.bin              Synthetic illustrative volume
 assets/examples/             Synthetic scan and mask fixtures
-legacy/                      Preserved standalone viewer
 ```
 
 ## Demo sequence
 
-1. Use the Transparency slider for a ghosted view. Toggle Show selected slice to hide the interior plane. The viewer opens with a synthetic brain and a fictional red region. Drag to rotate and use zoom and transparency. Red stays visible through tissue. Use the slice slider and plane menu to see depth.
-2. Select 2D classification for the existing SVM V2 JPG/PNG workflow. The heatmap displays sensitivity to masking, not tumor boundaries. The 3D link always opens the separate fictional example. No scan-specific 3D position is inferred from a 2D image. The classifier has known errors, including missed tumors.
+1. The `/mri-demo` viewer appears below XAI after a 2D prediction. It hashes the selected file locally and compares it with 26 illustrative presets. Matching files use manually assigned marker positions for tumor predictions; unmatched files use a stable example labeled unrelated to the upload. A No Tumor prediction hides the marker. None of these markers are AI localization or patient-specific findings. The iframe has rotation, zoom, and transparency controls; it does not retain the upload.
+2. Select 2D classification for the existing SVM V2 JPG/PNG workflow. The heatmap displays sensitivity to masking, not tumor boundaries. The `/viewer` link opens the separate volume-upload viewer. No scan-specific 3D position is inferred from a 2D image. The classifier has known errors, including missed tumors.
 3. For a volume, open the upload panel and select a de-identified scan. To practice, choose `visualization_3d/assets/examples/example_scan.nii.gz` and `visualization_3d/assets/examples/example_mask.nii.gz` together. Select Open volume. These sample files are synthetic and have arbitrary geometry. For the scan alone, clear the mask field or reload the page and select just the scan.
 4. A real scan shows its intensities, which can include skull and scalp. Red represents positive voxels of a supplied mask. No automatic segmentation model, diagnosis, anatomical region naming or brain extraction is included. Confirm the mask is for the same patient and scan. Matching coordinates alone cannot prove that. The section button jumps to the display section with most marked pixels in the selected plane.
 
@@ -29,6 +29,6 @@ Optional tumor mask: binary 0/1 NIfTI-1 on exactly the source scan grid with ide
 
 ## Local API and tests
 
-GET `/viewer` loads the interactive 3D viewer. POST `/volume` accepts a scan and optional mask via multipart. GET `/demo` returns the synthetic example. The volume endpoints return a 4-byte little-endian JSON header length, JSON metadata, uint8 intensity grid in Z,Y,X order, followed by an optional uint8 mask. The viewer runs locally in JavaScript. Uploaded volume files use temporary storage.
+GET `/viewer` loads the interactive 3D volume uploader. GET `/viewer.js` serves its controls. POST `/volume` accepts a scan and optional mask via multipart. The previous synthetic `/demo` endpoint was removed. Volume responses contain a 4-byte little-endian JSON header length, JSON metadata, uint8 intensity grid in Z,Y,X order, followed by an optional uint8 mask. Uploaded volume files use temporary storage.
 
 Run the synthetic NIfTI and DICOM checks from the project root with `.\venv\Scripts\python.exe tests\check_volume.py`. Use only trusted, de-identified inputs.

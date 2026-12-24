@@ -1,4 +1,4 @@
-"""Local research viewer. Red is supplied annotation or synthetic example only."""
+"""Local research viewer. Red indicates a supplied annotation only."""
 from pathlib import Path
 import tempfile,zipfile,gzip,json,struct,shutil
 import numpy as np
@@ -12,10 +12,6 @@ MB=1024**2
 
 def check(ok,msg):
     if not ok: raise ValueError(msg)
-
-def demo_response():
-    demo_path=Path(__file__).resolve().parent/'assets'/'demo.bin'
-    return Response(demo_path.read_bytes(),media_type='application/octet-stream')
 
 def dims(size):
     check(len(size)==3 and min(size)>=2 and max(size)<=1024 and np.prod(size,dtype=np.int64)<=40000000,'Use one 3D volume with up to 40 million voxels.')
@@ -71,13 +67,13 @@ def dicom(f,folder):
     check(gap.min()>0 and np.allclose(gap,np.median(gap),atol=.02) and np.allclose(np.diff([s[1] for s in slices],axis=0),gap[:,None]*normal,atol=.03),'Duplicates, gaps or tilted slice stack. Export a regular series.')
     return sitk.ReadImage([s[2] for s in slices],sitk.sitkFloat32,'GDCMImageIO')
 
-def pack(a,m,spacing,example=False):
+def pack(a,m,spacing):
     z,y,x=a.shape
-    meta=dict(size=[x,y,z],spacing=list(spacing),demo=example,mask=m is not None)
+    meta=dict(size=[x,y,z],spacing=list(spacing),mask=m is not None)
     if m is not None:
         check(m.any(),'The mask is empty.')
         count=int(m.sum())
-        meta['volume']=None if example else round(count*float(np.prod(spacing))/1000,3)
+        meta['volume']=round(count*float(np.prod(spacing))/1000,3)
         meta['slice']=int(m.sum(axis=(1,2)).argmax())
     # Pool mask separately to retain small marked regions at display resolution.
     rate=max(1,int(np.ceil(max(a.shape)/192)))
