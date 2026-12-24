@@ -6,17 +6,17 @@ from fastapi import FastAPI, UploadFile, HTTPException
 from fastapi.responses import FileResponse
 from PIL import Image
 import joblib
-from inference import explain, render
-from volume import router as volume_router
+from prediction import explain, render
+from visualization_3d import router as volume_router
 
 root=Path(__file__).resolve().parent
-bundle=joblib.load(root/'MRI_v2.joblib')
+bundle=joblib.load(root/'models'/'MRI_v2.joblib')
 lock=Lock()
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 
 @app.get("/")
 def home():
-    return FileResponse(root/'index.html')
+    return FileResponse(root/'templates'/'index.html')
 
 def encode(image):
     buf=BytesIO()
@@ -41,11 +41,3 @@ def predict(file: UploadFile):
     return dict(model='SVM V2',confidence=scores[label],label=label,scores=scores,limit=limit,images=list(map(encode,[original,heat,overlay])))
 
 app.include_router(volume_router)
-
-@app.get('/viewer')
-def viewer():
-    return FileResponse(root/'viewer.html')
-
-@app.get('/viewer.js')
-def viewer_script():
-    return FileResponse(root/'viewer.js',media_type='text/javascript')

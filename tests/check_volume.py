@@ -1,8 +1,13 @@
-import SimpleITK as s,numpy as np,zipfile,io,json,struct,tempfile
+import sys
 from pathlib import Path
+project_root=Path(__file__).resolve().parents[1]
+if str(project_root) not in sys.path:
+    sys.path.insert(0,str(project_root))
+
+import SimpleITK as s,numpy as np,zipfile,io,json,struct,tempfile
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from volume import router
+from visualization_3d.routes import router
 app=FastAPI()
 app.include_router(router)
 c=TestClient(app)

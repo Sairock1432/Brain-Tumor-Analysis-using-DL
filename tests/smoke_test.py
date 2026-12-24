@@ -1,8 +1,14 @@
 from fastapi.testclient import TestClient
-from app import app
 from pathlib import Path
 from PIL import Image
 import io,base64,sys
+
+project_root=Path(__file__).resolve().parents[1]
+if str(project_root) not in sys.path:
+    sys.path.insert(0,str(project_root))
+
+from app import app
+
 client=TestClient(app)
 assert client.get('/').status_code==200
 assert client.post('/predict',files={'file':('bad.jpg',b'bad')}).status_code==400

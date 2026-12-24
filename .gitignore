@@ -1,6 +1,56 @@
-venv/
+# Python bytecode and test/tool caches
 __pycache__/
 *.py[cod]
+*$py.class
 .pytest_cache/
-BACKUP_*/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+# Local credentials and secrets
+.env
+.env.*
+!.env.example
+secrets/
+credentials.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.token
+
+# Temporary files and logs
 *.log
+*.tmp
+*.temp
+*.swp
+*.bak
+*.orig
+~$*
+
+# Generated local evaluation outputs
+/MRI_v2_rebuilt.joblib
+/SVM_V2_predictions.csv
+/V2_test.csv
+
+# OS files and local backups
+.DS_Store
+Thumbs.db
+desktop.ini
+BACKUP_*/

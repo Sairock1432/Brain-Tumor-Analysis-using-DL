@@ -1,4 +1,4 @@
-from variant import transform,kernel
+from prediction import transform, kernel
 from sklearn.svm import SVC
 from threadpoolctl import threadpool_limits
 import numpy as np

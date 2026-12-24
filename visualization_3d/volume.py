@@ -1,21 +1,21 @@
 """Local research viewer. Red is supplied annotation or synthetic example only."""
 from pathlib import Path
-import tempfile,zipfile,gzip,io,json,struct,shutil
+import tempfile,zipfile,gzip,json,struct,shutil
 import numpy as np
 import SimpleITK as sitk
 import pydicom
-from scipy.ndimage import gaussian_filter
-from fastapi import UploadFile, HTTPException, Response, APIRouter
+from fastapi import UploadFile, HTTPException, Response
 from threading import Lock
 
-router=APIRouter()
 guard=Lock()
 MB=1024**2
+
 def check(ok,msg):
     if not ok: raise ValueError(msg)
 
-def demo():
-    return Response(Path(__file__).with_name('demo.bin').read_bytes(),media_type='application/octet-stream')
+def demo_response():
+    demo_path=Path(__file__).resolve().parent/'assets'/'demo.bin'
+    return Response(demo_path.read_bytes(),media_type='application/octet-stream')
 
 def dims(size):
     check(len(size)==3 and min(size)>=2 and max(size)<=1024 and np.prod(size,dtype=np.int64)<=40000000,'Use one 3D volume with up to 40 million voxels.')
@@ -91,11 +91,7 @@ def pack(a,m,spacing,example=False):
     payload=json.dumps(meta).encode()
     return Response(struct.pack('<I',len(payload))+payload+display.tobytes()+(pool(m).astype('uint8').tobytes() if m is not None else b''),media_type='application/octet-stream',headers={'Cache-Control':'no-store'})
 
-@router.get('/demo')
-def example_volume():return demo()
-
-@router.post('/volume')
-def volume(scan:UploadFile,mask:UploadFile|None=None):
+def process_volume(scan:UploadFile,mask:UploadFile|None=None):
     try:
         with guard,tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)
